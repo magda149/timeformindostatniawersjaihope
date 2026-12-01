@@ -203,6 +203,8 @@ function localProfile(a){
   return{persona_title:'The Curious Explorer',profile_summary:'You are '+(age?age+' and your world is ':'at home in ')+prof+'. You love '+(chunks.join(', ')||txt.slice(0,60))+', and your goal is: '+goal.slice(0,80)+'.',age:age||'unknown',profession_context:prof,interests_detailed:ints,cognitive_goal:goal,recommended_starting_focus:'Flexible Sorter',preferred_coach_tone:'warm'}
 }
 function scriptStep(){
+  const lastA=String(userAns[userAns.length-1]||'').trim();
+  if(lastA.length<2||/^(i\s*)?(don'?t know|dunno|idk|no idea|not sure|nie wiem|nothing)\W*$/i.test(lastA)){userAns.pop();const t='No problem! Even a small example helps: a film you love, a place you like, or something you do on weekends.';history.push({role:'assistant',content:t});addMsg(t,'ai');$('send').disabled=false;$('inp').disabled=false;return}
   const n=userAns.length;
   if(n<=SQ.length){const t=SQ[n-1];history.push({role:'assistant',content:t});addMsg(t,'ai');$('prog').style.width=(n*30)+'%';$('send').disabled=false;$('inp').disabled=false;try{$('inp').focus()}catch(e){}speak(t);return}
   profile=localProfile(userAns);$('prog').style.width='100%';addMsg('Thank you! I have what I need to shape your training.','ai');setTimeout(()=>renderProfile(),1200)
