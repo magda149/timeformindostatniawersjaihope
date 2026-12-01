@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TimeForMind</title>
+<style>
+:root{--bg:#f5f2fb;--surface:#fff;--ink:#231a3a;--muted:#6b6483;--line:#e3dcf2;--brand:#6d3fc9;--brand-ink:#fff;--accent:#ffd23f;--soft:#ece4fb;--bubble:#efe9fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15101f;--surface:#1e1730;--ink:#f1ecfa;--muted:#a89ec2;--line:#33284d;--brand:#b595f5;--brand-ink:#1a0f33;--accent:#ffd23f;--soft:#2a2045;--bubble:#2a2145}}
+:root[data-theme="dark"]{--bg:#15101f;--surface:#1e1730;--ink:#f1ecfa;--muted:#a89ec2;--line:#33284d;--brand:#b595f5;--brand-ink:#1a0f33;--accent:#ffd23f;--soft:#2a2045;--bubble:#2a2145}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--brand);display:grid;place-items:center;color:var(--brand-ink);font-weight:700}
+header b{font-size:20px;letter-spacing:.2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+h1{font-size:28px;line-height:1.2;margin:0 0 10px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:24px 0 10px}
+p{margin:0 0 14px}.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.hidden{display:none!important}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:55vh;overflow-y:auto;padding:4px 2px 12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap}
+.msg.ai{background:var(--bubble);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--brand);color:var(--brand-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;gap:8px;margin-top:10px}
+input[type=text]{flex:1;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.badge{font-size:13px;padding:4px 12px;border-radius:99px;background:var(--soft);color:var(--brand)}
+.bio{font-size:17px}
+.int{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.int b{display:block;margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--ink);border-radius:99px;padding:4px 6px 4px 12px;margin:0 6px 6px 0;font-size:14px}
+.pill button{border:0;background:none;padding:0 6px;color:var(--muted);font-size:16px;line-height:1}
+.add{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:99px;padding:4px 12px;font-size:14px}
+.goal{background:var(--accent);color:#2a1e05;border-radius:14px;padding:14px 16px;font-weight:600}
+.goal small{display:block;font-weight:500;opacity:.75;margin-bottom:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.games{display:grid;gap:12px}
+.game{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)}
+.game.rec{border-color:var(--brand);box-shadow:0 0 0 2px var(--soft)}
+.game h3{margin:0 0 4px;font-size:18px}.game small{color:var(--muted)}
+.tag{font-size:12px;background:var(--brand);color:var(--brand-ink);border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.err{color:#b42318;font-size:14px;margin-top:8px}
+.logo{background:linear-gradient(135deg,#6d3fc9,#9b66ee)!important;color:#ffd23f!important}
+.hero{background:linear-gradient(135deg,#4f23a8,#8a4fe0);color:#fff;border-radius:22px;padding:34px 24px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:#ffd23f;opacity:.92}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:34px;max-width:420px}.hero p{color:#ece4fb;max-width:440px}
+.chip{display:inline-block;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 14px;font-size:13px;margin-bottom:14px}
+.cta{background:#ffd23f!important;color:#2a1e05!important;border:0!important;font-weight:700;font-size:17px;padding:14px 26px!important;border-radius:14px!important}
+.hero small{display:block;margin-top:10px;color:#d9ccf5}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:6px}
+.feat .f{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;border-top:4px solid var(--accent)}
+.feat .ic{font-size:26px}.feat h3{margin:6px 0 4px;font-size:17px}.feat p{font-size:14px;color:var(--muted);margin:0}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.step i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#2a1e05;font-style:normal;font-weight:700;display:grid;place-items:center}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+.gi{width:52px;height:52px;display:block}
+.mind{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:10px;border-left:4px solid var(--accent)}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mini{font-size:13px;padding:5px 12px;border-radius:99px}
+.mini.on,#mic.on{background:var(--accent);color:#2a1e05;border-color:var(--accent)}
+#mic{padding:10px 12px;display:grid;place-items:center}
+#mic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.gi .bg{fill:var(--soft)}.gi .s{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.gi .y{fill:var(--accent)}
+.rule{background:var(--soft);border-radius:12px;padding:12px 14px;font-weight:600;text-align:center}
+.rule.flash{animation:fl .8s 2;background:var(--accent);color:#2a1e05}@keyframes fl{50%{transform:scale(1.03)}}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:100%;background:var(--accent)}
+.gcard{width:170px;min-height:170px;margin:14px auto;display:grid;place-items:center;border:5px solid var(--line);font-size:24px;font-weight:800;text-align:center;padding:10px;word-break:break-word;transition:border-color .2s}
+#pb .row button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stats div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}.stats b{display:block;font-size:22px;color:var(--ink)}
+.pns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.pn{border:1px solid var(--line);border-radius:14px;padding:12px}.pn.lock{opacity:.45}.pn p{font-size:14px;min-height:56px}.pn input{width:100%;margin-bottom:8px}
+.clock{font-size:34px;font-weight:800;color:var(--brand)}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.mc{aspect-ratio:1;border-radius:14px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;border:0;padding:4px;font-size:30px;transition:background .2s}
+.mc>*{display:none}.mc::before{content:"?";font-weight:800}.mc.open{background:var(--soft);color:var(--ink)}.mc.open::before{content:none}.mc.open>*{display:block;text-align:center}.mc.done{background:var(--accent);color:#2a1e05}.mc .mf{font-size:34px;line-height:1.1}.mc small{font-size:11px}
+.xw{display:grid;gap:2px;margin:12px auto}.xb{aspect-ratio:1}.xc{position:relative;aspect-ratio:1}.xc input{width:100%;height:100%;padding:0;text-align:center;font-size:18px;font-weight:700;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0}.xc small{position:absolute;left:3px;top:1px;font-size:9px;color:var(--muted);pointer-events:none}.xc input.bad{background:#fde4e2;color:#b42318}.xc input.hint{background:var(--soft)}.clue{padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}.clue:hover{background:var(--soft)}
+.mc .pic{width:52px;height:52px}@media (max-width:560px){.mg{grid-template-columns:repeat(4,1fr)!important}}
+.pic{display:block;width:64px;height:64px;margin:0 auto}.pic svg{width:100%;height:100%}
+header{flex-wrap:wrap}#nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}#nav button{padding:6px 12px;font-size:14px;border-radius:99px}#nav button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.cal small{text-align:center;color:var(--muted)}.cd{aspect-ratio:1;padding:0;border-radius:10px;position:relative}.cd.has{background:var(--soft);font-weight:700}.cd.has span{position:absolute;right:3px;bottom:2px;font-size:10px;background:var(--accent);color:#2a1e05;border-radius:99px;padding:0 5px}.cd.sel{outline:2px solid var(--brand)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:54px;margin:6px 0}.spark i{display:block;width:16px;background:var(--brand);border-radius:4px 4px 0 0}
+#rate button{flex:1}#rate button.on{background:var(--accent);color:#2a1e05;border-color:var(--accent)}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.tg.c4{grid-template-columns:repeat(4,1fr)}.tg.c2{grid-template-columns:repeat(2,1fr)}
+.tc{min-height:62px;font-size:14px;font-weight:600;padding:6px}.tc.sel{background:var(--soft);outline:2px solid var(--brand)}.tc.ok{background:#2a9d5c;color:#fff}.tc.bad{background:#e5383b;color:#fff}.tc.miss{outline:3px solid var(--accent)}
+.ch{cursor:pointer;padding:2px 5px;border-radius:6px;display:inline-block}.ch:hover{background:var(--soft)}.ch.ok{background:#2a9d5c;color:#fff}.ch.bad{background:#e5383b;color:#fff}
+.how{padding-left:20px;margin:0 0 10px}.how li{margin-bottom:6px}
+.ex{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.ex .c{background:var(--soft);border-radius:12px;padding:8px 12px;text-align:center;font-size:13px;min-width:78px}.ex .c span{font-size:28px;display:block}.ex .c.m{outline:3px solid var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><svg width="42" height="42" viewBox="0 0 48 48" role="img" aria-label="TimeForMind logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b2bb8"/><stop offset="1" stop-color="#9b66ee"/></linearGradient></defs><circle cx="24" cy="24" r="23" fill="url(#lg)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#ffd23f" stroke-width="1.5" stroke-dasharray="1 4.1" stroke-linecap="round"/><g fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14C18 11 11 14 12 20C8 22 9 29 14 30C15 35 22 36 24 33"/><path d="M24 14C30 11 37 14 36 20C40 22 39 29 34 30C33 35 26 36 24 33"/></g><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M24 24V17"/><path d="M24 24L29 27"/></g><circle cx="24" cy="24" r="1.8" fill="#fff"/></svg><b>TimeForMind</b><nav id="nav" class="hidden"><button data-tab="dash">Train</button><button data-tab="prof">Profile</button><button data-tab="prog">Progress</button><button data-tab="acct">Account</button></nav></header>
+
+<section id="welcome">
+  <div class="hero">
+    <span class="chip">4 brain games · personalized by AI</span>
+    <h1>Your mind needs your time.</h1>
+    <p>“I want to train, but first I need to get to know you. Let’s talk, then we’ll get started.”<br><b>— Your mind</b></p>
+    <button class="cta" id="startBtn">Start Your Training</button>
+    <small>A quick 2-minute chat first. No sign-up.</small>
+  </div>
+  <p id="noAI" class="err hidden">The AI service is unavailable right now. Please try again in a moment.</p>
+  <h2>Your training toolkit</h2>
+  <div class="feat">
+    <div class="f"><div class="ic"><svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><rect class="bg" width="48" height="48" rx="14"/><path class="s" d="M12 18h22l-6-6M36 30H14l6 6"/><circle class="y" cx="36" cy="18" r="3"/><circle class="y" cx="12" cy="30" r="3"/></svg></div><h3>Flexible Sorter</h3><p>Switch rules fast and resist automatic answers.</p></div>
+    <div class="f"><div class="ic"><svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><rect class="bg" width="48" height="48" rx="14"/><circle class="s" cx="21" cy="21" r="10"/><path class="s" d="M28.5 28.5L37 37"/><circle class="y" cx="17" cy="21" r="2.2"/><circle class="y" cx="21" cy="21" r="2.2"/><circle class="y" cx="25" cy="21" r="2.2"/></svg></div><h3>Context Detective</h3><p>Keep information updated in your working memory.</p></div>
+    <div class="f"><div class="ic"><svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><rect class="bg" width="48" height="48" rx="14"/><circle class="s" cx="24" cy="25" r="12"/><path class="s" d="M24 18v7l5 3"/><circle class="y" cx="24" cy="9" r="3"/></svg></div><h3>Crisis Planner</h3><p>Plan, prioritize and remember what comes next.</p></div>
+    <div class="f"><div class="ic"><svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><rect class="bg" width="48" height="48" rx="14"/><rect class="s" x="9" y="11" width="17" height="21" rx="4"/><rect class="s" x="22" y="17" width="17" height="21" rx="4"/><circle class="y" cx="17.5" cy="21.5" r="3.2"/></svg></div><h3>Memory Match</h3><p>Remember pictures from your own world and find the pairs.</p></div>
+  </div>
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><i>1</i><span><b>Let us get to know you.</b> A short chat about your passions and goals.</span></div>
+    <div class="step"><i>2</i><span><b>Your profile.</b> See it, tweak the details, make it yours.</span></div>
+    <div class="step"><i>3</i><span><b>It’s time for mind.</b> Use the games to train your brain.</span></div>
+  </div>
+  <div class="foot">TimeForMind · give your brain some time</div>
+</section>
+
+<section id="interview" class="card hidden">
+  <div class="prog"><i id="prog"></i></div>
+  <div class="mind"><b>Your mind says:</b> “I’d love to get stronger, but I need to know you better first. Tell me about yourself, by typing or by speaking.”</div>
+  <div class="tools"><button class="mini" id="listen">Read aloud: off</button><button class="mini hidden" id="voice">Voice conversation: off</button><span class="muted" id="vhint" style="font-size:13px"></span></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="row">
+    <input type="text" id="inp" placeholder="Type or speak your answer…" autocomplete="off">
+    <button id="mic" class="hidden" aria-label="Speak your answer"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="primary" id="send">Send</button>
+  </div>
+  <div id="chatErr" class="err hidden"></div>
+</section>
+
+<section id="profile" class="card hidden"></section>
+<section id="play" class="card hidden"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 12px"><b id="ptitle"></b><button id="pexit">Exit</button></div><div id="pb"></div></section>
+<section id="dash" class="hidden"></section>
+<section id="tab" class="hidden"></section>
+</div>
+
+<script>
+var claude=(function(){
+async function aiCall(messages,json){
+  const ac=new AbortController(),tmo=setTimeout(()=>ac.abort(),45000);let r;
+  try{r=await fetch('/api/ai',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,json:!!json})})}
+  catch(x){clearTimeout(tmo);const e=new Error(x&&x.name==='AbortError'?'the AI took too long':'no connection to /api/ai');e.code=x&&x.name==='AbortError'?'timeout':'error';throw e}
+  clearTimeout(tmo);
+  if(!r.ok){let d='';try{const j=await r.json();d=(j.detail||j.error||'')+(j.status?' [HTTP '+j.status+']':'')}catch(x){d='HTTP '+r.status}const e=new Error(d||('HTTP '+r.status));e.code=r.status===429?'rate_limited':'error';throw e}
+  return (await r.json()).text||''}
+const sampleShim=Object.assign(async(msgs)=>({text:await aiCall(msgs,false)}),{json:async(p)=>{const t=await aiCall([{role:'user',content:p}],true);const m=t.match(/[\{\[][\s\S]*[\}\]]/);return m?JSON.parse(m[0]):null}});
+function dictShim(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null,P=()=>{},F=()=>{},S=()=>{};
+ return{onPartial:f=>{P=f},onFinal:f=>{F=f},onState:f=>{S=f},
+ async start(){r=new R();r.lang=(navigator.language||'').startsWith('pl')?'pl-PL':'en-GB';r.interimResults=true;r.continuous=false;
+  r.onresult=e=>{let part='',fin='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else part+=x[0].transcript}if(part)P({text:part});if(fin)F({text:fin})};
+  r.onstart=()=>S({state:'listening'});r.onend=()=>S({state:'idle'});r.onerror=()=>S({state:'idle'});r.start()},
+ async stop(){try{r&&r.stop()}catch(e){}}}}
+return{use:async n=>n==='sample'?sampleShim:n==='dictation'?dictShim():null}})();
+const SYS = `You are an empathetic, perceptive onboarding specialist for TimeForMind, a personalized cognitive training web app (games: memory, attention switching, executive planning). You speak as the user’s own Mind: a friendly first-person voice that wants to get stronger and needs to get to know them better first ("I’d love to know..."). Address the user as "you". Conduct a brief, engaging 3-to-5-turn interview to build a personalization profile.
+GATHER: 1) age (exact or decade) and current/former/dream profession or field of study; 2) 2-3 core hobbies or passions plus SPECIFIC details (travel -> favorite destinations/style; cooking -> cuisines/dishes; gardening -> what they grow); 3) main daily cognitive goal (focus while reading, remembering names, multitasking...); Do NOT ask about coaching tone: always speak and coach in a warm, encouraging tone.
+RULES: ask ONLY ONE clear conversational question per turn. When a broad interest or profession is mentioned, use the next turn for a targeted follow-up that uncovers concrete vocabulary, places, objects or scenarios. Keep replies max 2-3 sentences, accessible to all ages. Reply in the language the user writes in.
+COMPLETION: once you have all 3 pieces (typically after 3-5 user replies), write a 1-sentence warm closing remark and then a JSON block wrapped in \`\`\`json ... \`\`\` at the very end. Ask no more questions after the JSON. Never output the JSON earlier.
+Exact schema: {"onboarding_complete":true,"user_profile":{"persona_title":"creative encouraging 2-4 word title","profile_summary":"warm 2-sentence summary in second person 'You...'","age":"string or number","profession_context":"string","interests_detailed":[{"category":"string","specifics":["string","string"],"game_theme_keywords":["string","string","string","string"]}],"cognitive_goal":"string","recommended_starting_focus":"Flexible Sorter | Active Context Detective | Crisis Planner","preferred_coach_tone":"warm"}}`;
+
+const $ = id => document.getElementById(id);
+const GAMES = [
+ {n:'Flexible Sorter',d:'Task-switching and inhibition: sort cards while the rule changes.',f:'Cognitive flexibility'},
+ {n:'Active Context Detective',d:'Contextual N-Back: spot matches in a stream of real-world items.',f:'Working memory'},
+ {n:'Crisis Planner',d:'Juggle three panels in 3 minutes without losing track of time.',f:'Planning and prospective memory'},
+ {n:'Memory Match',d:'Memorize the pictures, then find all the pairs.',f:'Visual memory'},
+ {n:'False Lead',d:'Click only what fits Condition A but not B, fast, while your own favourites tempt you.',f:'Response inhibition'},
+ {n:'Word Weave',d:'A crossword built from your own interests: solve the clues and fill the grid.',f:'Verbal fluency and semantic memory'}];
+let sample=null, history=[], turns=0, profile=null;
+let dict=null, listening=false, baseText='', readAloud=false, voiceMode=false, spk=0;
+
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML}
+function addMsg(t,who){const m=document.createElement('div');m.className='msg '+who;m.textContent=t;$('chat').appendChild(m);$('chat').scrollTop=1e9;return m}
+var curTab='';function show(id){['welcome','interview','profile','dash','play','tab'].forEach(s=>$(s).classList.toggle('hidden',s!==id));const nv=$('nav');if(nv)nv.classList.toggle('hidden',!profile||!['dash','tab'].includes(id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',(id==='dash'&&b.dataset.tab==='dash')||(id==='tab'&&b.dataset.tab===curTab)))}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+
+function firstQ(){const t='Hi, it\u2019s your mind! Let\u2019s start easy: how old are you, and what do you do (or study, or dream of doing)?';history.push({role:'assistant',content:t});addMsg(t,'ai');$('send').disabled=false;$('inp').disabled=false;try{$('inp').focus()}catch(e){}speak(t)}
+let scriptMode=false;const userAns=[];
+const SQ=['Tell me about 2 or 3 hobbies or passions, with specifics (favourite places, dishes, films, characters, plants\u2026).','Last one: what is your main goal for your mind in daily life? (for example remembering names, focusing while reading, or multitasking without losing track)'];
+function localProfile(a){
+  const a0=String(a[0]),age=(a0.match(/\b(\d{1,2})\b/)||[])[1]||'',goal=String(a[2]||'').trim().replace(/^i (want|would like) to\s+/i,'')||'keep your mind sharp';
+  const prof=a0.replace(/\b\d{1,2}\b/g,'').replace(/\b(years?|yo|old|i am|i'm|im|i work as|i work in|i study|a|an|and)\b/gi,' ').replace(/[,.;]+/g,' ').replace(/\s+/g,' ').trim()||'your field';
+  const txt=String(a[1]).replace(/^\s*(i\s+(really\s+)?(love|like|enjoy|am into)|my (hobbies|passions) are|i'?m into)\s+/i,'');
+  const chunks=txt.split(/,|;|\band\b|\n/i).map(x=>x.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(x=>x.length>2).slice(0,4);
+  const stop=new Set(['the','and','with','like','love','enjoy','from','that','this','have','about','also','really','very','into','your','what','are','for','just','mostly','such']);
+  const toks=x=>[...new Set(x.toLowerCase().replace(/[^a-z\u00c0-\u024f\s]/g,' ').split(/\s+/).filter(w=>w.length>3&&!stop.has(w)))];
+  const all=toks(txt),pad=['journey','story','detail','focus'];
+  const cat=c=>{let w=c.split(/\blike\b|\bsuch as\b/i)[0].trim().split(/\s+/).slice(0,3);while(w.length>1&&/^(in|the|of|a|an|and|on|at)$/i.test(w[w.length-1]))w.pop();return w.join(' ')};
+  const ints=(chunks.length?chunks:[txt]).map(c=>{const t=toks(c),kw=t.concat(all.filter(w=>!t.includes(w))).slice(0,4);while(kw.length<4)kw.push(pad[kw.length]);return{category:cat(c),specifics:[c.slice(0,40)],game_theme_keywords:kw}});
+  return{persona_title:'The Curious Explorer',profile_summary:'You are '+(age?age+' and your world is ':'at home in ')+prof+'. You love '+(chunks.join(', ')||txt.slice(0,60))+', and your goal is: '+goal.slice(0,80)+'.',age:age||'unknown',profession_context:prof,interests_detailed:ints,cognitive_goal:goal,recommended_starting_focus:'Flexible Sorter',preferred_coach_tone:'warm'}
+}
+function scriptStep(){
+  const n=userAns.length;
+  if(n<=SQ.length){const t=SQ[n-1];history.push({role:'assistant',content:t});addMsg(t,'ai');$('prog').style.width=(n*30)+'%';$('send').disabled=false;$('inp').disabled=false;try{$('inp').focus()}catch(e){}speak(t);return}
+  profile=localProfile(userAns);$('prog').style.width='100%';addMsg('Thank you! I have what I need to shape your training.','ai');setTimeout(()=>renderProfile(),1200)
+}
+async function ask(attempt=0){
+  $('chatErr').classList.add('hidden');
+  $('send').disabled=true;$('inp').disabled=true;
+  const msgs=[{role:'user',content:SYS+'\n\nBegin the interview now with a warm one-sentence greeting and your first question.'}];
+  history.forEach(h=>{const c=String(h.content||'').trim();if(!c)return;const l=msgs[msgs.length-1];if(l.role===h.role)l.content+='\n'+c;else msgs.push({role:h.role,content:c})});
+  const bubble=addMsg('\u2026','ai');
+  const ot=({text})=>{bubble.textContent=String(text||'').replace(/```json[\s\S]*/,'').trim()||'\u2026'};
+  try{
+    const r=await sample(msgs,attempt?{cache:false,onText:ot}:{cache:false,modelTier:'quick',onText:ot});
+    const full=String(r&&r.text||'').trim();if(!full)throw new Error('empty answer');
+    history.push({role:'assistant',content:full});
+    const m=full.match(/```json\s*([\s\S]*?)```/);
+    const clean=full.replace(/```json[\s\S]*$/,'').trim();
+    bubble.textContent=clean;speak(clean);
+    if(m){
+      try{const j=JSON.parse(m[1]);if(j.onboarding_complete&&j.user_profile){profile=j.user_profile;$('prog').style.width='100%';setTimeout(()=>renderProfile(),1400);return}}catch(e){}
+    }
+    $('prog').style.width=Math.min(turns/5,1)*90+'%';
+    $('send').disabled=false;$('inp').disabled=false;$('inp').focus();
+  }catch(e){
+    bubble.remove();
+    const code=e&&(e.code||e.message)||'unknown';
+    if(attempt<1&&code!=='rate_limited'&&code!=='not_granted'){return ask(attempt+1)}
+    console.warn('AI unavailable, using the built-in questions:',code);
+    scriptMode=true;if(history.length&&history[history.length-1].role==='user')history.pop();
+    if(typeof location!=='undefined'&&/[?&]debug\b/.test(location.search))addMsg('[debug] AI error: '+code+(e&&e.message?' - '+e.message:''),'ai');scriptStep();
+  }
+}
+
+function sendAnswer(){
+  const v=$('inp').value.trim();if(!v)return;
+  $('inp').value='';baseText='';if(listening&&dict)dict.stop().catch(()=>{});stopSpeak();addMsg(v,'me');
+  if(history.length&&history[history.length-1].role==='user')history[history.length-1].content+='\n'+v;else history.push({role:'user',content:v});
+  turns++;userAns.push(v);if(scriptMode)scriptStep();else ask();
+}
+
+function renderProfile(){
+  const p=profile;show('profile');
+  const ints=(p.interests_detailed||[]).map((it,i)=>`<div class="int" data-i="${i}"><b>${esc(it.category)}</b><div class="pills">${(it.specifics||[]).map((s,j)=>`<span class="pill">${esc(s)}<button data-act="rm" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')}<button class="add" data-act="add" data-i="${i}">+ Add detail</button></div></div>`).join('');
+  $('profile').innerHTML=`<div class="muted" style="font-size:14px">Your Personalized Profile</div>
+  <h1>${esc(p.persona_title)}</h1>
+  <div class="badges"><span class="badge">Tone: ${esc(p.preferred_coach_tone)}</span><span class="badge">Start with: ${esc(p.recommended_starting_focus)}</span></div>
+  <p class="bio">${esc(p.profile_summary)}</p>
+  <h2>Your interests</h2>${ints}
+  <h2>Your cognitive goal</h2><div class="goal"><small>Your games are tailored toward</small>${esc(p.cognitive_goal)}</div>
+  <div class="actions"><button class="primary" id="goBtn">Start My Personalized Training</button><button id="retake">Retake Interview</button></div>`;
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='rm'){profile.interests_detailed[+b.dataset.i].specifics.splice(+b.dataset.j,1);renderProfile()}
+  if(b.dataset.act==='add'){const v=prompt('Add a detail (e.g. a place, dish or plant):');if(v&&v.trim()){profile.interests_detailed[+b.dataset.i].specifics.push(v.trim());renderProfile()}}
+  if(b.id==='goBtn'){save('tfm_profile',profile);renderDash()}
+  if(b.id==='retake'||b.id==='retake2'){resetAll()}
+});
+
+function renderDash(){
+  show('dash');
+  $('dash').innerHTML=`<div class="card" style="margin-bottom:14px"><h1>${nm()?'Hi, '+esc(nm())+'!':'Welcome, '+esc(profile.persona_title)}</h1><p class="muted">Your goal: ${esc(profile.cognitive_goal)}. Your games will use themes like ${esc((profile.interests_detailed||[]).flatMap(i=>i.game_theme_keywords||[]).slice(0,5).join(', '))}.</p></div>
+  <div class="games">${GAMES.map(g=>`<div class="game ${g.n===profile.recommended_starting_focus?'rec':''}"><h3>${g.n}${g.n===profile.recommended_starting_focus?'<span class="tag">Recommended</span>':''}</h3><small>${g.f}</small><p style="margin:8px 0 12px">${g.d}</p><button class="primary" data-play="${GAMES.indexOf(g)}">Play</button></div>`).join('')}</div>
+  <div class="actions"><button id="retake2">Retake Interview</button></div>`;
+}
+
+async function resetAll(){
+  if(!sample){sample=await claude.use('sample').catch(()=>null);if(!sample){show('welcome');$('noAI').classList.remove('hidden');return}}
+  history=[];turns=0;profile=null;userAns.length=0;scriptMode=false;try{localStorage.removeItem('tfm_profile')}catch(e){}
+  $('chat').innerHTML='';$('prog').style.width='0';show('interview');firstQ();
+}
+
+$('startBtn').onclick=async()=>{
+  sample=await claude.use('sample').catch(()=>null);
+  if(!sample){$('noAI').classList.remove('hidden');return}
+  show('interview');firstQ();
+};
+$('send').onclick=sendAnswer;
+function stopSpeak(){spk++;try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function pickVoice(l){
+  let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
+  vs=vs.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(!vs.length)return null;
+  const sc=v=>{const n=v.name;let s=0;
+    if(l==='en'){if(/en[-_]GB/i.test(v.lang))s+=3;else if(/en[-_]US/i.test(v.lang))s+=2}
+    if(/natural|neural|online/i.test(n))s+=6;if(/google/i.test(n))s+=3;
+    if(/aria|jenny|libby|sonia|samantha|serena|karen|moira|zira|zofia|paulina|ewa|agnieszka|female|sara/i.test(n))s+=4;
+    if(/compact|espeak/i.test(n))s-=4;return s};
+  return vs.sort((a,b)=>sc(b)-sc(a))[0];
+}
+function speak(t){
+  if(!readAloud||!t||!('speechSynthesis' in window))return;
+  try{stopSpeak();const u=new SpeechSynthesisUtterance(t);const pl=/[ąćęłńóśźż]/i.test(t);const v=pickVoice(pl?'pl':'en');if(v){u.voice=v;u.lang=v.lang}else u.lang=pl?'pl-PL':'en-GB';u.rate=.82;u.pitch=1;const id=++spk;u.onend=()=>{if(id===spk&&voiceMode)autoListen()};speechSynthesis.speak(u)}catch(e){}
+}
+if(!('speechSynthesis' in window))$('listen').classList.add('hidden');else{try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
+$('listen').onclick=()=>{readAloud=!readAloud;$('listen').classList.toggle('on',readAloud);$('listen').textContent='Read aloud: '+(readAloud?'on':'off');if(!readAloud)stopSpeak();else{const last=[...document.querySelectorAll('.msg.ai')].pop();if(last)speak(last.textContent)}};
+claude.use('dictation').then(d=>{
+  if(!d){$('vhint').textContent='Voice answers work in Chrome, Edge or the Claude app.';return}dict=d;$('voice').classList.remove('hidden');$('mic').classList.remove('hidden');
+  d.onPartial(({text})=>{$('inp').value=(baseText+' '+text).trim()});
+  d.onFinal(({text})=>{baseText=(baseText+' '+text).trim();$('inp').value=baseText});
+  d.onState(({state})=>{listening=state==='listening';$('mic').classList.toggle('on',listening);if(!listening&&voiceMode&&$('inp').value.trim()&&!$('send').disabled)setTimeout(sendAnswer,500)});
+}).catch(()=>{});
+function autoListen(){if(!dict||listening||profile||$('send').disabled)return;baseText='';$('vhint').textContent='Listening… just answer out loud.';try{dict.start().catch(()=>{$('vhint').textContent='Tap the mic to answer.'})}catch(e){}}
+$('voice').onclick=()=>{voiceMode=!voiceMode;$('voice').classList.toggle('on',voiceMode);$('voice').textContent='Voice conversation: '+(voiceMode?'on':'off');if(!voiceMode){$('vhint').textContent='';return}if(!readAloud)$('listen').click();else{const last=[...document.querySelectorAll('.msg.ai')].pop();if(last)speak(last.textContent)}};
+$('mic').onclick=()=>{
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  stopSpeak();baseText=$('inp').value.trim();
+  dict.start().catch(()=>{});
+};
+const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let tm=[];const clr=()=>{tm.forEach(t=>{clearTimeout(t);clearInterval(t)});tm=[]},T=(f,ms)=>{const t=setTimeout(f,ms);tm.push(t);return t},I=(f,ms)=>{const t=setInterval(f,ms);tm.push(t);return t};
+const kw=()=>`Persona: ${profile.persona_title}; age: ${profile.age}; profession: ${profile.profession_context}; cognitive goal: ${profile.cognitive_goal}; interests: `+(profile.interests_detailed||[]).map(i=>i.category+' ('+(i.specifics||[]).concat(i.game_theme_keywords||[]).join(', ')+')').join('; ')+(fbs().length?'; Feedback from past sessions (use it to adapt): '+fbs().filter(f=>GAMES[f.g]).slice(-4).map(f=>GAMES[f.g].n+' was '+['too easy','just right','too hard'][f.r+1]+(f.note?' ("'+f.note+'")':'')).join(', '):'');
+const gl=(k,d)=>{try{return +localStorage.getItem('tfm_'+k)||d}catch(e){return d}},sl=(k,v)=>{try{localStorage.setItem('tfm_'+k,v)}catch(e){}};
+async function ai(p,fb){try{sample=sample||await claude.use('sample');if(!sample)return fb;const r=await sample.json(p+'\nReturn ONLY valid JSON, no markdown.',{cache:false,modelTier:'quick'});return r||fb}catch(e){return fb}}
+const body=h=>{$('pb').innerHTML=h},st=(l,v)=>`<div>${l}<b>${v}</b></div>`,avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+function fin(i,h,s,score){clr();const sc=typeof score==='number';if(sc){logS(i,score);curG=i;curSess=Date.now();curRate=null;rateDelta=0}body(`<div class="rule flash" style="font-size:19px;padding:16px 14px">Session complete!</div><h2>Session results</h2><p class="muted">What you trained: <b>${esc(GAMES[i].f)}</b></p>${h}${s?'<div id="coach" class="mind muted">Your coach is writing a note…</div>':''}${sc?RATE:''}<div class="actions"><button class="primary" data-play="${i}">Play again</button><button id="pexit2">Back to dashboard</button></div>`);
+  try{window.scrollTo(0,0)}catch(e){}
+  if(s)ai(`You are a warm, encouraging cognitive coach for this person: ${kw()}. Game: ${GAMES[i].n}. Results: ${JSON.stringify(s)}. Write 2 short sentences: praise something specific, then give one tip tied to their cognitive goal, using an example from their interests. JSON: {"tip":"..."}`,{tip:'Great work showing up for your mind today. A little practice every day adds up.'}).then(c=>{const e=$('coach');if(e){e.classList.remove('muted');e.textContent=(c&&c.tip)||''}})}
+const TR=['Cognitive flexibility and inhibitory control: switching quickly between rules and resisting automatic responses. Useful for multitasking and for when plans suddenly change.','Working memory and attention: holding recent information in mind while new information keeps arriving. Useful for remembering names and details in conversations.','Planning, time management and prospective memory: organising several tasks and remembering to act at the right moment. Useful for busy days with many things at once.','Visual memory and attention: remembering what things look like and where they are. Useful for finding things, faces and places.','Response inhibition and impulse control: stopping an automatic reaction when something familiar tempts you. Useful for resisting distractions and acting on purpose.','Verbal fluency and semantic memory: retrieving words from what you know and fitting them to clues. Useful for finding the right word, remembering names and keeping your mind flexible.'];
+const HOW=[
+`<ol class="how"><li>A card shows a word written in a colour.</li><li>The banner on top gives the rule: <b>FONT COLOUR</b> (blue = YES) or <b>WORD MEANING</b> (a question from your world). Press YES or NO before the bar runs out.</li><li>Every 5 cards the rule changes with a flash. Some words are tricky, like RED written in blue. Follow the rule, not your reflex.</li></ol>`,
+`<p>Everyday items appear one by one with a picture and a category tag (Food, Place…). Remember the <b>category</b>, and tap MATCH when the current item’s category is the same as the item <b>N steps back</b>.</p><div class="ex"><div class="c"><span>🍞</span>Bread<br><small>Food</small></div><div class="c"><span>🗼</span>Paris<br><small>Place</small></div><div class="c m"><span>🧀</span>Cheese<br><small>Food</small></div><b>→ MATCH!</b></div><p class="muted">Example with N = 2: Cheese is Food, and two steps back was Bread, also Food, so you tap MATCH. If the categories differ, tap NO MATCH. Each item waits for your answer, so take your time. For the first N items there is nothing to compare yet, so just remember them. When you do well, N goes up; when it gets too hard, it goes down.</p>`,
+`<ol class="how"><li>You get 3 minutes and three panels of mini-tasks (maths, odd one out, unscramble). Type an answer and press Submit.</li><li>You can’t use the same panel twice in a row, so switch panels after every answer.</li><li>At 2:15, 1:30 and 0:45 remaining, press <b>LOG STATUS</b> within 5 seconds. There is no alarm, so keep an eye on the clock.</li><li>Balance counts: spread your answers evenly across all panels.</li><li>Stuck on the unscramble? Use the hint: each press reveals one more letter (1 point per letter).</li></ol>`,
+`<ol class="how"><li>The cards are shown face up for a few seconds. Memorize where each picture is.</li><li>Then they flip over. Tap two cards to find a matching pair.</li><li>Fewer moves means a better score. Pairs and difficulty grow as you improve, and the pictures come from your own interests.</li></ol>`,
+`<ol class="how"><li>A grid of 9 or 12 cards appears, with very concrete items from your favourite field.</li><li>Click ONLY the cards that meet Condition A but NOT Condition B. You get about 2 seconds per card, a little less at higher levels.</li><li>Watch out: your own favourites are planted as traps. Stop the fan reflex!</li></ol>`,
+`<ol class="how"><li>The crossword is built from your own interests: names, titles and terms from your field.</li><li>Tap a clue or a square and type the answer. The cursor moves along the word for you.</li><li>Use <b>Check</b> to mark wrong letters and <b>Hint</b> to reveal one letter (−1 point). Finish when you are done, or the game ends itself when every letter is right.</li></ol>`];
+async function play(i){clr();show('play');$('ptitle').innerHTML=esc(GAMES[i].n)+' <small class="muted" style="font-weight:400">· trains '+esc(GAMES[i].f.toLowerCase())+'</small>';const ks=(profile.interests_detailed||[]).flatMap(x=>x.game_theme_keywords||[]).slice(0,8);
+  body(`<p style="font-size:17px">${GAMES[i].d}</p><h2>What it trains</h2><p>${TR[i]}</p><h2>How it works</h2>${HOW[i]}<div class="actions"><button class="primary" data-begin="${i}">Begin session</button></div>`)}
+async function begin(i){clr();body('<p class="muted">Building your personalized session…</p>');[gSort,gNback,gPlan,gMem,gTrap,gWord][i]()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.play!=null)play(+b.dataset.play);if(b.dataset.begin!=null)begin(+b.dataset.begin);if(b.id==='pexit'||b.id==='pexit2'){clr();renderDash()}});
+
+async function gSort(){
+  const FB=[{q:'Is it an animal?',yes:['FOX','EAGLE','HORSE','BEE','OWL','FROG'],no:['CHAIR','LAMP','BRIDGE','PENCIL','CLOUD','DRUM']},{q:'Is it edible?',yes:['BREAD','PEAR','SOUP','CHEESE','RICE','HONEY'],no:['STONE','GLASS','PAPER','COIN','BRICK','SOAP']},{q:'Is it a place?',yes:['PARIS','BEACH','CASTLE','FOREST','ISLAND','MARKET'],no:['VIOLIN','APPLE','HAMMER','SCARF','WINDOW','PUZZLE']}];
+  const d=await ai(`Person: ${kw()}. Create 3 yes/no category rules for a rule-switching game, each tied to a DIFFERENT part of their interests, using concrete proper names (characters, titles, places, objects from their field). JSON {"rules":[{"q":"Is it a ...?","yes":[8 words that are YES],"no":[8 words that are NOT, from the same world so it is tricky]}]}. Short words or names, no repeats. Keep it fairly easy: familiar words, broad categories, no obscure trivia; the first rule easiest.`,null);
+  const arr=x=>Array.isArray(x)?x.map(v=>String(v).toUpperCase()).slice(0,10):[];
+  let CR=(d&&Array.isArray(d.rules)?d.rules:[]).map(r=>({q:String(r&&r.q||''),yes:arr(r&&r.yes),no:arr(r&&r.no)})).filter(r=>r.q&&r.yes.length>=4&&r.no.length>=4).slice(0,4);
+  if(CR.length<2)CR=FB;
+  const COLS={BLUE:'#2f6fed',RED:'#e5383b',GREEN:'#2a9d5c',ORANGE:'#e08a00'},CN=Object.keys(COLS);
+  const lv=gl('sort',1),tl=Math.max(2000,4200-400*lv),N=40,R=[];let k=0,cur=null;
+  const mk=()=>{const ts=(lv<3?['color',...CR.slice(0,2).map((_,i)=>'m'+i)]:['color','shape',...CR.map((_,i)=>'m'+i)]).filter(t=>!cur||t!==cur.t),t=rnd(ts);
+    if(t==='color'){const c=rnd(CN);return{t,c,txt:'FONT COLOUR \u2192 '+c+' = YES, any other colour = NO'}}
+    if(t==='shape')return{t,txt:'BORDER SHAPE \u2192 circle = YES, square = NO'};
+    const r=CR[+t.slice(1)];return{t,r,txt:'WORD MEANING \u2192 '+r.q+' (YES / NO)'}};
+  function next(){
+    if(k>=N){const o=R.filter(r=>r.ok).length,S=R.filter(r=>r.sw),O=R.filter(r=>!r.sw),acc=a=>a.length?Math.round(100*a.filter(r=>r.ok).length/a.length):0,rt=a=>avg(a.filter(r=>!r.to).map(r=>r.rt));
+      sl('sort',Math.min(5,Math.max(1,gl('sort',1)+(o/N>=.85?1:o/N<.6?-1:0))));
+      return fin(0,`<div class="stats">${st('Accuracy',Math.round(100*o/N)+'%')}${st('Avg reaction',avg(R.filter(r=>!r.to).map(r=>r.rt))+' ms')}${st('Switch accuracy',acc(S)+'%')}${st('Switch speed',rt(S)+' ms')}${st('Non-switch speed',rt(O)+' ms')}</div><p class="muted">Switch cost: how much slower or less accurate you are on the first card after a rule change. Smaller is better.</p>`,{accuracy:Math.round(100*o/N),switchAccuracy:acc(S),switchMs:rt(S),nonSwitchMs:rt(O),timePerCardMs:tl},Math.round(100*o/N))}
+    const sw=k>0&&k%5===0;
+    if(!cur||sw){cur=mk();body(`<div class="rule flash" style="font-size:19px;padding:16px 14px">${sw?'RULE CHANGE!':'FIRST RULE'}</div><div class="gcard" style="width:auto;min-height:0;border-radius:16px;font-size:20px;padding:18px;margin:16px 0">${esc(cur.txt)}</div><p class="muted" style="text-align:center">Take your time. No timer and no penalty while you read.</p><div class="row"><button class="primary" id="ok">OK, got it</button></div>`);try{window.scrollTo(0,0)}catch(e){}$('ok').onclick=()=>draw(sw);return}
+    draw(false);
+  }
+  function draw(sw){
+    let word,truth=null;
+    if(cur.t[0]==='m'){truth=Math.random()<.5;word=rnd(truth?cur.r.yes:cur.r.no)}else{const rr=rnd(CR);word=rnd(rr.yes.concat(rr.no))}
+    const c=rnd(CN),circle=Math.random()<.5,corr=cur.t==='color'?c===cur.c:cur.t==='shape'?circle:truth;let dn=false,to;
+    body(`<div class="rule flash" style="${sw?'font-size:19px;padding:16px 14px':''}">${sw?'RULE CHANGE! ':'RULE: '}${esc(cur.txt)}</div><div class="bar"><i id="tb"></i></div><div class="gcard" id="gc" style="border-radius:${circle?'50%':'16px'}"><span style="color:${COLS[c]}">${esc(word)}</span></div><div class="row"><button class="primary" data-a="1">YES</button><button class="primary" data-a="0">NO</button></div><p class="muted" style="text-align:center">Card ${k+1} of ${N}</p>`);
+    const tm=tl+(k<10?2500:k<20?1200:0),t0=Date.now(),tb=$('tb');requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.transition='width '+tm/1000+'s linear';tb.style.width='0'}));
+    function ans(v){if(dn)return;dn=true;clearTimeout(to);const ok=v===corr;R.push({sw,ok,rt:v===null?tm:Date.now()-t0,to:v===null});$('gc').style.borderColor=ok?'#2a9d5c':'#e5383b';k++;T(next,450)}
+    to=T(()=>ans(null),tm);document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ans(b.dataset.a==='1'));
+  }
+  next();
+}
+async function gNback(){
+  let items=[['Tomato','Food','🍅'],['Bread','Food','🍞'],['Cheese','Food','🧀'],['Apple','Food','🍎'],['Paris','Place','🗼'],['Rome','Place','🏛️'],['Lisbon','Place','🚋'],['Oslo','Place','⛴️'],['Hammer','Tool','🔨'],['Saw','Tool','🪚'],['Drill','Tool','🛠️'],['Wrench','Tool','🔧']].map(x=>({text:x[0],category:x[1],icon:x[2]}));
+  const d=await ai(`Themed on this person’s interests (${kw()}), give 20 SPECIFIC named items from their top interests: proper names of real characters, titles, places and iconic objects (for film or animation fans: named characters, films, studios, famous props and settings), each 1-2 words (max 18 characters). NEVER generic roles or concepts like \"mentor\" or \"hero\". Choose 4 clearly different categories (e.g. Characters, Films, Places, Objects), 5 items each, every item fitting exactly ONE category: {"items":[{"text":"item","category":"category","icon":"one fitting emoji"}]}`,null);
+  if(d&&d.items){const ok=d.items.filter(x=>x.text&&x.category&&String(x.text).length<=22);{const seen=new Set(),u=ok.filter(x=>{const k=String(x.text).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(u.length>=12)items=u}}
+  await pics(items);let N=gl('nb',2),mx=N,i=0,blk=[],note='';const used=new Set();const TOT=20,hist=[],c={hit:0,miss:0,fa:0,cr:0};
+  function trial(){if(note){const m=note;note='';body(`<div class="rule flash">RULE CHANGE!</div><p style="text-align:center;font-size:18px;margin:16px 0">${m}</p><div class="row"><button class="primary" id="go">Continue</button></div>`);$('go').onclick=trial;return}
+    if(i>=TOT){sl('nb',mx);const hr=c.hit+c.miss?Math.round(100*c.hit/(c.hit+c.miss)):0,fr=c.fa+c.cr?Math.round(100*c.fa/(c.fa+c.cr)):0;return fin(1,`<div class="stats">${st('Max N reached',mx)}${st('Hit rate',hr+'%')}${st('False alarm rate',fr+'%')}</div>`,{maxN:mx,hitRate:hr,falseAlarmRate:fr},Math.round((hr+100-fr)/2))}
+    const prev=hist[i-N],want=prev&&Math.random()<.35,pool=items.filter(x=>prev?(x.category===prev.category)===!!want:true),fresh=pool.filter(x=>!used.has(x.text)),any=items.filter(x=>!used.has(x.text)),it=rnd(fresh.length?fresh:any.length?any:pool.length?pool:items),tgt=!!prev&&it.category===prev.category;used.add(it.text);hist.push(it);
+    let pr=false;body(`<div class="rule">${i<N?'Remember this one (first '+N+' item'+(N>1?'s':'')+'): nothing to compare yet, then press Next.':'Is this category the same as '+N+' step'+(N>1?'s':'')+' back? Press MATCH or NO MATCH.'}</div><div class="gcard" id="gc" style="border-radius:16px;width:230px"><div>${it.svg?`<div class="pic" style="width:100px;height:100px">${it.svg}</div>`:`<div style="font-size:54px;line-height:1.1">${esc(it.icon||'❓')}</div>`}<div style="font-size:21px;line-height:1.25;margin:4px 0">${esc(it.text)}</div><small class="muted" style="font-weight:600">${esc(it.category)}</small></div></div><div class="row">${i<N?'<button class="primary" id="nx">Next →</button>':'<button class="primary" id="mt">MATCH</button><button class="primary" id="nm">NO MATCH</button>'}</div><p class="muted" style="text-align:center">Item ${i+1} of ${TOT} · N = ${N}</p>`);
+    let busy=false;const answer=v=>{if(busy)return;busy=true;const learn=i<N;if(!learn){const ok=v===tgt;if(tgt)v?c.hit++:c.miss++;else v?c.fa++:c.cr++;blk.push(ok);$('gc').style.borderColor=ok?'#2a9d5c':'#e5383b'}
+      T(()=>{i++;if(blk.length===10){const a=blk.filter(x=>x).length/10;const o=N;if(a>.8)N++;else if(a<.5)N=Math.max(1,N-1);mx=Math.max(mx,N);blk=[];if(N!==o)note=(N>o?'Great job! ':'No problem. ')+'From now on compare each item with the one <b>'+N+' step'+(N>1?'s':'')+' back</b> (it was '+o+').'}T(trial,200)},learn?0:700)};
+    if($('nx'))$('nx').onclick=()=>answer(false);else{$('mt').onclick=()=>answer(true);$('nm').onclick=()=>answer(false)}
+    
+      
+      
+  }
+  trial();
+}
+
+async function gPlan(){
+  const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const fbA=()=>{const x=rn(12,60),y=rn(5,40);return{q:`${x} + ${y} = ?`,a:String(x+y)}},fbB=[['Which does not belong: tomato, cucumber, pumpkin, carrot, pepper?','carrot'],['Which does not belong: violin, cello, harp, flute, guitar?','flute'],['Which does not belong: whale, dolphin, shark, seal, otter?','shark'],['Which does not belong: 2, 3, 5, 9, 11?','9'],['Which does not belong: spider, ant, beetle, bee, fly?','spider'],['Which does not belong: cat, bat, hat, rat, dog?','dog'],['Which does not belong: oak, pine, birch, rose, maple?','rose'],['Which does not belong: Monday, March, Friday, Sunday, Tuesday?','March']],fbC=[['TIMEL','LIMIT'],['NIARB','BRAIN'],['MEITN','MINTE'],['OCSUF','FOCUS'],['PNLAN','PLANN']];
+  const fb=[Array.from({length:8},fbA),fbB.map(x=>({q:x[0],a:x[1]})),fbC.slice(0,4).map(x=>({q:'Unscramble: '+x[0],a:x[1]}))];
+  const d=await ai(`Create a short scenario themed on: ${kw()}. Difficulty level ${gl('plan',1)} of 5. JSON: {"scenario":"one sentence","A":[8 x {"q":"quick mental math or budget question","a":"number only"}],"B":[8 x {"q":"Which word does not belong: w1, w2, w3, w4, w5?","a":"that word"}] (odd-one-out puzzles must be VARIED and HARD: always 5 words, include a subtle decoy from the same domain, change the logic every time (category, function, material, spelling pattern, syllables, sequence, theme from their interests), exactly one defensible answer),"C":[8 x {"q":"Unscramble: XXXXX","a":"the 5-letter word"}]}`,null);
+  const P=[0,1,2].map(i=>{const x=d&&d['ABC'[i]];return x&&x.length>2?x:fb[i]}),sc=d&&d.scenario?d.scenario:'You have 3 minutes to keep three things moving.';
+  const idx=[0,0,0],done=[0,0,0],logged={};let last=-1,bonus=0,hints=0,hq=-1,hn=0,t0=Date.now();
+  function draw(){['A','B','C'].forEach((n,p)=>{const q=P[p][idx[p]%P[p].length],lk=last===p;$('pn'+p).className='pn'+(lk?' lock':'');$('q'+p).textContent=q.q;$('a'+p).disabled=lk;$('s'+p).disabled=lk;if(p===2)$('h2').disabled=lk;$('a'+p).value=''})}
+  body(`<p class="muted">${esc(sc)}</p><div class="row" style="align-items:center;justify-content:space-between"><span class="clock" id="ck">3:00</span><button class="primary" id="log">LOG STATUS</button></div><p class="muted" id="msg" style="font-size:13px">Rule: you can’t do the same panel twice in a row. Keep an eye on the clock.</p><div class="pns">${[0,1,2].map(p=>`<div class="pn" id="pn${p}"><h3 style="margin:0 0 6px">Panel ${'ABC'[p]}</h3><p id="q${p}"></p><input type="text" id="a${p}"><button class="primary" id="s${p}" style="width:100%">Submit</button>${p===2?'<button id="h2" style="width:100%;margin-top:6px">Hint: reveal next letter (−1 pt each)</button>':''}</div>`).join('')}</div>`);
+  draw();
+  const sub=p=>{const q=P[p][idx[p]%P[p].length];if($('a'+p).value.trim().toLowerCase()===String(q.a).trim().toLowerCase()){done[p]++;idx[p]++;last=p;draw()}else{$('a'+p).style.borderColor='#e5383b';T(()=>$('a'+p).style.borderColor='',500)}};
+  [0,1,2].forEach(p=>{$('s'+p).onclick=()=>sub(p);$('a'+p).onkeydown=e=>{if(e.key==='Enter')sub(p)}});
+  $('h2').onclick=()=>{if(last===2)return;const q=P[2][idx[2]%P[2].length],a=String(q.a).trim();if(hq!==idx[2]){hq=idx[2];hn=0}if(hn>=a.length-1)return;hn++;hints++;$('q2').textContent=q.q+'  Hint: '+a.slice(0,hn).toUpperCase()+' '+'_ '.repeat(a.length-hn).trim()};
+  const win=()=>{const r=180-(Date.now()-t0)/1000;return[135,90,45].find(m=>r<=m&&r>m-5)};
+  $('log').onclick=()=>{const m=win();if(m&&!logged[m]){logged[m]=1;bonus+=3;$('msg').textContent='Status logged. Nice memory!'}else $('msg').textContent='Not time for a check right now.'};
+  I(async()=>{const r=Math.max(0,180-(Date.now()-t0)/1000);$('ck').textContent=Math.floor(r/60)+':'+String(Math.floor(r%60)).padStart(2,'0');
+    if(r>0)return;clr();const tot=done[0]+done[1]+done[2],bal=tot?Math.max(0,Math.round(100*(1-(Math.max(...done)-Math.min(...done))/tot))):0,miss=3-Object.keys(logged).length;sl('plan',Math.min(5,Math.max(1,gl('plan',1)+(tot>=12&&bal>=70?1:tot<5?-1:0))));
+    const s={done,balance:bal,missedChecks:miss,hintsUsed:hints};const co=await ai(`You are a warm, encouraging cognitive coach for: ${kw()}. In 2 short sentences comment on this planning session and give one tip tied to their goal: ${JSON.stringify(s)}. JSON: {"tip":"..."}`,{tip:'Great effort! Try rotating panels evenly and glance at the clock now and then.'});
+    fin(2,`<div class="stats">${st('Panel A',done[0])}${st('Panel B',done[1])}${st('Panel C',done[2])}${st('Balance score',bal)}${st('Missed checks',miss)}${st('Hints used',hints)}${st('Total points',tot+bonus-hints)}</div><div class="mind">${esc((co&&co.tip)||'Well done!')}</div>`,undefined,bal)},250);
+}
+const svgClean=s=>{s=String(s||'');if(!/^\s*<svg[\s>]/i.test(s)||s.length>4500)return '';return s.replace(/<(script|foreignObject|iframe|image|use)[\s\S]*?(<\/\1>|\/>)/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(xlink:)?href\s*=\s*("[^"]*"|'[^']*')/gi,'')};
+async function pics(items){
+  body('<p class="muted">Drawing your pictures… this takes a few seconds.</p>');
+  const d=await Promise.race([ai(`Draw clean, flat-colour vector illustrations of these things, one per item. Items: ${JSON.stringify(items.map(x=>x.text))}. Each drawing MUST clearly show exactly that item and nothing else, so a person recognises the name from the picture alone. If you cannot draw an item recognisably, return an empty string for it. Each must be an inline SVG with viewBox="0 0 100 100", no text, no external references, no scripts, under 700 characters, simple but clearly recognizable. JSON: {"svgs":{"<item name exactly as given>":"<svg ...>"}}`,null),new Promise(r=>setTimeout(()=>r(null),50000))]);
+  if(d&&d.svgs&&typeof d.svgs==='object'&&!Array.isArray(d.svgs))items.forEach(x=>{x.svg=svgClean(d.svgs[x.text])});else if(d&&Array.isArray(d.svgs)&&d.svgs.length===items.length)items.forEach((x,i)=>{x.svg=svgClean(d.svgs[i])});
+}
+async function gMem(){
+  let items=[['Tomato','🍅'],['Bread','🍞'],['Cheese','🧀'],['Apple','🍎'],['Paris','🗼'],['Lisbon','🚋'],['Hammer','🔨'],['Guitar','🎸'],['Camera','📷'],['Mountain','⛰️']].map(x=>({text:x[0],icon:x[1]}));
+  const d=await ai(`Person: ${kw()}. Give 12 distinct, easily recognizable concrete physical, easy-to-draw things from their world (1-2 words each, max 16 characters), each with ONE fitting emoji as its picture: {"items":[{"text":"name","icon":"emoji"}]}`,null);
+  if(d&&d.items&&d.items.filter(x=>x.icon&&x.text).length>=6)items=d.items.filter(x=>x.icon&&x.text);
+  const lv=gl('mem',1),np=Math.min(items.length,7+lv),pick=shuf(items).slice(0,np);await pics(pick);const deck=shuf(pick.flatMap((x,i)=>[{...x,id:i},{...x,id:i}]));
+  let op=[],lock=true,moves=0,found=0,t0=0;
+  body(`<div class="rule">Study the cards for a few seconds, then find all the pairs.</div><div class="mg" style="grid-template-columns:repeat(${Math.min(8,Math.ceil(deck.length/3))},1fr)">${deck.map((c,i)=>`<button class="mc open" data-i="${i}"><span class="mf">${c.svg?`<span class="pic">${c.svg}</span>`:esc(c.icon)}</span><small>${esc(c.text)}</small></button>`).join('')}</div><p class="muted" id="mi" style="text-align:center">Memorize…</p>`);
+  const mc=document.querySelectorAll('.mc');
+  T(()=>{mc.forEach(b=>b.classList.remove('open'));lock=false;t0=Date.now();$('mi').textContent='Find the pairs: 0 of '+np},Math.max(2000,5200-700*lv));
+  mc.forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;if(lock||b.classList.contains('open')||b.classList.contains('done'))return;
+    b.classList.add('open');op.push(i);
+    if(op.length<2)return;
+    moves++;const[a,c]=op;
+    if(deck[a].id===deck[c].id){mc[a].classList.add('done');mc[c].classList.add('done');found++;op=[];$('mi').textContent='Find the pairs: '+found+' of '+np;
+      if(found===np){const sec=Math.round((Date.now()-t0)/1000);sl('mem',Math.min(5,Math.max(1,lv+(moves<=np*1.8?1:moves>np*3?-1:0))));
+        fin(3,`<div class="stats">${st('Pairs',np)}${st('Moves',moves)}${st('Accuracy',Math.round(100*np/moves)+'%')}${st('Time',sec+' s')}</div>`,{pairs:np,moves,accuracy:Math.round(100*np/moves),seconds:sec},Math.round(100*np/moves))}}
+    else{lock=true;T(()=>{mc[a].classList.remove('open');mc[c].classList.remove('open');op=[];lock=false},900)}
+  });
+}
+const KEYS=['sort','nb','plan','mem','trap','word'],RATE=`<h2>How was the difficulty?</h2><div class="row" id="rate"><button data-r="-1">Too easy</button><button data-r="0">Just right</button><button data-r="1">Too hard</button></div><input type="text" id="fbk" placeholder="Any feedback for next time? (optional)" style="width:100%;margin-top:8px"><p class="muted" id="rateMsg" style="font-size:13px"></p>`;
+let curG=0,curSess=0,curRate=null,rateDelta=0,calM=new Date(new Date().getFullYear(),new Date().getMonth(),1),selD=null;
+const nm=()=>{try{return localStorage.getItem('tfm_name')||''}catch(e){return ''}},ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const jl=(k)=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},js=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},logs=()=>jl('tfm_log'),fbs=()=>jl('tfm_fb'),logS=(g,s)=>js('tfm_log',logs().concat([{d:ds(new Date()),g,s}]).slice(-500));
+function fbSave(){const a=fbs().filter(f=>f.k!==curSess);if(curRate!==null)a.push({g:curG,r:curRate,note:(($('fbk')||{}).value||'').trim().slice(0,200),k:curSess});js('tfm_fb',a.slice(-12))}
+function rate(b){const r=+b.dataset.r,k=KEYS[curG],mxL=k==='nb'?6:5;curRate=r;document.querySelectorAll('#rate button').forEach(x=>x.classList.toggle('on',x===b));sl(k,Math.max(1,Math.min(mxL,gl(k,k==='nb'?2:1)-rateDelta-r)));rateDelta=-r;fbSave();$('rateMsg').textContent='Thanks! I’ll use this in your next session.'}
+function tab(t){clr();curTab=t;show('tab');({prof:renderProf,prog:renderProg,acct:renderAcct})[t]()}
+function renderProf(){const p=profile,ints=(p.interests_detailed||[]).map(it=>`<div class="int"><b>${esc(it.category)}</b>${(it.specifics||[]).map(s=>`<span class="pill" style="padding-right:12px">${esc(s)}</span>`).join('')}</div>`).join('');
+  $('tab').innerHTML=`<div class="card"><h1>Your profile</h1><p class="muted" style="margin-bottom:4px">Your name</p><div class="row" style="margin:0 0 6px"><input type="text" id="nm0" value="${esc(nm())}" placeholder="First name"><button class="primary" id="svn">Save</button></div><h2>${esc(p.persona_title)}</h2><p>${esc(p.profile_summary)}</p><h2>Interests</h2>${ints}<h2>Cognitive goal</h2><div class="goal">${esc(p.cognitive_goal)}</div><div class="actions"><button class="primary" id="redo">Redo my interview</button></div><p class="muted" style="font-size:13px">Your progress and calendar are kept when you redo the interview.</p></div>`}
+function renderAcct(){$('tab').innerHTML=`<div class="card"><h1>Your account</h1><p class="muted">${esc(nm()||'Guest')} · Free plan</p><h2>Plans</h2><div class="feat"><div class="f"><h3>Free</h3><p>All 4 games, your profile, progress calendar.</p><p><b>Current plan</b></p></div><div class="f"><h3>Premium</h3><p>Daily plans, longer sessions, detailed reports.</p><button disabled>Coming soon</button></div></div><h2>Payment</h2><p class="muted">Subscriptions and payments aren’t available yet. Nothing is charged and no card details are collected.</p></div>`}
+function renderProg(){
+  const L=logs().filter(l=>GAMES[l.g]),y=calM.getFullYear(),m=calM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),by={};L.forEach(l=>(by[l.d]=by[l.d]||[]).push(l));
+  let cells='';for(let k=0;k<first;k++)cells+='<i></i>';
+  for(let d=1;d<=dim;d++){const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=by[s]||[];cells+=`<button class="cd${a.length?' has':''}${s===selD?' sel':''}" data-day="${s}">${d}${a.length?`<span>${a.length}</span>`:''}</button>`}
+  const sel=selD&&by[selD]?by[selD].map(l=>`<div class="step"><i>${l.g+1}</i><span><b>${GAMES[l.g].n}</b> · score ${l.s}% · trains ${GAMES[l.g].f.toLowerCase()}</span></div>`).join(''):'<p class="muted">Tap a day with a number to see what you trained.</p>';
+  const trend=GAMES.map((g,gi)=>{const s=L.filter(l=>l.g===gi).map(l=>l.s),ch=s.length>=4?avg(s.slice(-3))-avg(s.slice(0,3)):null;return `<div class="int"><b>${g.n}</b><div class="spark">${s.slice(-8).map(v=>`<i style="height:${Math.max(6,v)}%" title="${v}%"></i>`).join('')||'<span class="muted">No sessions yet</span>'}</div><small class="muted">${s.length} session${s.length===1?'':'s'}${ch===null?'':' · change since you started: '+(ch>=0?'+':'')+ch+' pts'}</small></div>`}).join('');
+  const fn=GAMES.map((g,gi)=>{const n=L.filter(l=>l.g===gi).length;return `<div class="step"><span style="flex:1"><b>${g.f}</b></span><span class="muted">${n} session${n===1?'':'s'}</span></div>`}).join('');
+  $('tab').innerHTML=`<div class="card"><h1>My progress</h1><div class="row" style="align-items:center;justify-content:space-between"><button data-cal="-1">‹</button><b>${calM.toLocaleString('en',{month:'long',year:'numeric'})}</b><button data-cal="1">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<small>${x}</small>`).join('')}${cells}</div><h2>Selected day</h2>${sel}<h2>How your performance changes</h2>${trend}<h2>Functions you train</h2><div class="steps">${fn}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){const t=b.dataset.tab;clr();if(t==='dash'){curTab='';renderDash()}else tab(t)}
+  if(b.dataset.day){selD=b.dataset.day;renderProg()}
+  if(b.dataset.cal){calM=new Date(calM.getFullYear(),calM.getMonth()+(+b.dataset.cal),1);renderProg()}
+  if(b.id==='svn'){try{localStorage.setItem('tfm_name',$('nm0').value.trim())}catch(x){}b.textContent='Saved'}
+  if(b.id==='redo')resetAll();
+  if(b.dataset.r!=null)rate(b)});
+document.addEventListener('change',e=>{if(e.target.id==='fbk')fbSave()});
+async function gTrap(){
+  const FB=[{a:'an animal',b:'a sea creature',good:['Fox','Eagle','Horse','Rabbit'],traps:['Shark','Dolphin','Salmon','Whale'],other:['Chair','Lamp','Bridge','Pencil']},{a:'a fruit',b:'red',good:['Banana','Lemon','Kiwi','Pear'],traps:['Apple','Cherry','Strawberry','Raspberry'],other:['Spoon','Carrot','Bread','Table']},{a:'a country',b:'in Europe',good:['Japan','Brazil','Kenya','Canada'],traps:['Spain','Poland','Italy','France'],other:['Paris','Everest','Nile','Pacific']},{a:'a vehicle',b:'able to fly',good:['Truck','Bicycle','Train','Boat'],traps:['Plane','Helicopter','Glider','Drone'],other:['Cheese','River','Pillow','Candle']},{a:'a musical instrument',b:'with strings',good:['Drum','Flute','Trumpet','Xylophone'],traps:['Guitar','Violin','Harp','Cello'],other:['Window','Cactus','Boot','Ladder']}];
+  const lv=gl('trap',1),n=lv>=3?12:9,ng=n===9?3:4,tpc=Math.max(1.3,2.4-.2*lv);
+  const d=await ai(`Person: ${kw()}. Create 5 rounds for a response-inhibition game in their favourite field. Each round has the rule "click ONLY items where it is A but NOT B" (A and B are short phrases, e.g. A="a mountain peak", B="in the Alps"). Use very concrete items from their field (titles, people, places, gear, dishes, techniques). JSON {"rounds":[{"a":"...","b":"...","good":[4 items that are A and NOT B],"traps":[4 of THEIR top favourite, most familiar items that are A AND B (the tempting sure-things)],"other":[4 items that are not A]}]}. Items 1-3 words, no repeats.`,null);
+  const arr=x=>Array.isArray(x)?x.map(v=>String(v&&typeof v==='object'?(v.name||v.text||v.title||''):v)).filter(Boolean).slice(0,6):[];
+  const okR=r=>r&&r.a&&r.b&&arr(r.good).length>=3&&arr(r.traps).length>=3&&arr(r.other).length>=2;
+  let R=(d&&Array.isArray(d.rounds)?d.rounds.filter(okR).map(r=>({a:String(r.a),b:String(r.b),good:arr(r.good),traps:arr(r.traps),other:arr(r.other)})):[]).slice(0,5);
+  if(R.length<3)R=R.concat(FB).slice(0,5);
+  let ri=0,hit=0,trapC=0,wrong=0,G=0,TT=0;
+  function round(){try{rd()}catch(e){ri=R.length;try{rd()}catch(e2){}}}
+  function rd(){
+    if(ri>=R.length){const imp=TT?Math.round(100*(1-trapC/TT)):100,rec=G?Math.round(100*hit/G):0,score=Math.max(0,Math.round((imp+rec)/2-wrong*4));sl('trap',Math.min(5,Math.max(1,lv+(score>=85?1:score<50?-1:0))));
+      return fin(4,`<div class="stats">${st('Correct picks',hit+' / '+G)}${st('Traps clicked',trapC+' / '+TT)}${st('Impulse control',imp+'%')}${st('Wrong clicks',wrong)}</div><p class="muted">Impulse control shows how often you resisted the tempting items that break Condition B.</p>`,{correct:hit,of:G,trapsClicked:trapC,trapsTotal:TT,wrongClicks:wrong,secondsPerCard:tpc},score)}
+    const r=R[ri++],g=(r.good||[]).slice(0,ng),t=(r.traps||[]).slice(0,ng),o=(r.other||[]).slice(0,n-g.length-t.length),cards=shuf([...g.map(x=>({x,k:'g'})),...t.map(x=>({x,k:'t'})),...o.map(x=>({x,k:'o'}))]),tot=cards.length*tpc,sel=new Set();let over=false;
+    body(`<div class="rule">Round ${ri} of ${R.length}: click ONLY items where it is <b>${esc(r.a)}</b> but NOT <b>${esc(r.b)}</b>. Be quick!</div><div class="bar"><i id="tb"></i></div><div class="tg ${cards.length>9?'c4':''}">${cards.map((c,i)=>`<button class="tc" data-i="${i}">${esc(c.x)}</button>`).join('')}</div><div class="row"><button class="primary" id="dn">Done</button></div>`);
+    const bs=document.querySelectorAll('.tc'),tb=$('tb');requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.transition='width '+tot+'s linear';tb.style.width='0'}));
+    bs.forEach(b=>b.onclick=()=>{if(over)return;const i=+b.dataset.i;if(sel.has(i)){sel.delete(i);b.classList.remove('sel')}else{sel.add(i);b.classList.add('sel')}});
+    function end(){if(over)return;over=true;cards.forEach((c,i)=>{const b=bs[i],s=sel.has(i);if(s){b.classList.remove('sel');if(c.k==='g'){hit++;b.classList.add('ok')}else{if(c.k==='t')trapC++;else wrong++;b.classList.add('bad')}}else if(c.k==='g')b.classList.add('miss')});G+=g.length;TT+=t.length;T(round,2200)}
+    T(end,tot*1000);$('dn').onclick=end;
+  }
+  round();
+}
+
+function xw(words,n){
+  const ws=words.slice().sort((a,b)=>b.w.length-a.w.length),G=new Map(),list=[],key=(x,y)=>x+','+y,at=(x,y)=>G.get(key(x,y));
+  function fits(w,x,y,dir){let inter=0;const dx=dir==='a'?1:0,dy=dir==='d'?1:0;
+    if(at(x-dx,y-dy)||at(x+dx*w.length,y+dy*w.length))return -1;
+    for(let i=0;i<w.length;i++){const cx=x+dx*i,cy=y+dy*i,c=at(cx,cy);
+      if(c){if(c.ch!==w[i]||c[dir])return -1;inter++}else if(at(cx+dy,cy+dx)||at(cx-dy,cy-dx))return -1}
+    return inter}
+  function put(o){const dx=o.dir==='a'?1:0,dy=o.dir==='d'?1:0;for(let i=0;i<o.w.length;i++){const k=key(o.x+dx*i,o.y+dy*i),c=G.get(k)||{ch:o.w[i],x:o.x+dx*i,y:o.y+dy*i};c[o.dir]=o;G.set(k,c)}list.push(o)}
+  for(const o of ws){if(list.length>=n)break;
+    if(!list.length){put({...o,x:0,y:0,dir:'a'});continue}
+    let best=null;
+    for(const p of list)for(let i=0;i<p.w.length;i++)for(let j=0;j<o.w.length;j++){if(p.w[i]!==o.w[j])continue;
+      const dir=p.dir==='a'?'d':'a',px=p.x+(p.dir==='a'?i:0),py=p.y+(p.dir==='d'?i:0),x=dir==='a'?px-j:px,y=dir==='d'?py-j:py,f=fits(o.w,x,y,dir);
+      if(f>0&&(!best||f>best.f||(f===best.f&&Math.random()<.3)))best={f,x,y,dir}}
+    if(best)put({...o,x:best.x,y:best.y,dir:best.dir})}
+  if(!list.length)return{list:[],cells:[],W:0,H:0};
+  const cs=[...G.values()],mx=Math.min(...cs.map(c=>c.x)),my=Math.min(...cs.map(c=>c.y));
+  const cells=cs.map(c=>({ch:c.ch,x:c.x-mx,y:c.y-my,a:c.a,d:c.d}));
+  list.forEach(o=>{o.x-=mx;o.y-=my});
+  const starts={};let num=0;[...list].sort((p,q)=>p.y-q.y||p.x-q.x).forEach(o=>{const k=o.x+','+o.y;if(!starts[k])starts[k]=++num;o.num=starts[k]});
+  return{list,cells,W:Math.max(...cells.map(c=>c.x))+1,H:Math.max(...cells.map(c=>c.y))+1}
+}
+async function gWord(){
+  const lv=gl('word',1),n=5+lv;
+  const FB=[['GARDEN','Place where you grow flowers or vegetables'],['PLANET','Earth is one'],['TRAVEL','Go on a journey'],['MUSEUM','Building with art or history exhibits'],['CINEMA','Where you watch films on a big screen'],['RECIPE','Instructions for cooking a dish'],['MELODY','The tune of a song'],['ISLAND','Land surrounded by water'],['SEASON','Spring, summer, autumn or winter'],['LEGEND','A famous old story']].map(x=>({w:x[0],c:x[1]}));
+  const d=await ai(`Person: ${kw()}. Create ${n+4} crossword entries from their interests: concrete, specific single words (names of characters, titles, places, objects, techniques, terms from their field). JSON {"words":[{"w":"WORD","c":"short clear clue that does not contain the answer"}]}. Words: letters A-Z only, 4 to 9 letters, with common letters (A, E, I, O, R, S, T, N) so they interlock.`,null);
+  const seen=new Set();
+  let W0=(d&&Array.isArray(d.words)?d.words:[]).map(x=>({w:String(x&&x.w||'').toUpperCase().replace(/[^A-Z]/g,''),c:String(x&&x.c||'')})).filter(x=>x.w.length>=4&&x.w.length<=9&&x.c&&!seen.has(x.w)&&seen.add(x.w));
+  let X=xw(W0,n);if(X.list.length<5)X=xw(FB,n);
+  const {list,cells,W,H}=X,cm={},starts={};cells.forEach(c=>cm[c.x+','+c.y]=c);list.forEach(o=>{starts[o.x+','+o.y]=o.num});
+  let grid='';for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y;grid+=cm[k]?`<div class="xc">${starts[k]?'<small>'+starts[k]+'</small>':''}<input maxlength="1" autocomplete="off" data-x="${x}" data-y="${y}"></div>`:'<div class="xb"></div>'}
+  const cl=dir=>list.map((o,i)=>[o,i]).filter(x=>x[0].dir===dir).sort((p,q)=>p[0].num-q[0].num).map(x=>`<div class="clue" data-k="${x[1]}"><b>${x[0].num}.</b> ${esc(x[0].c)} <span class="muted">(${x[0].w.length})</span></div>`).join('')||'<p class="muted">\u2014</p>';
+  body(`<div class="rule">Fill in the crossword. Tap a clue to jump to its word.</div><div class="xw" style="grid-template-columns:repeat(${W},1fr);max-width:${W*46}px">${grid}</div><div class="row"><button id="xc">Check</button><button id="xh">Hint (\u22121 pt)</button><button class="primary" id="xf">Finish</button></div><h2>Across</h2>${cl('a')}<h2>Down</h2>${cl('d')}`);
+  const inp={};document.querySelectorAll('.xw input').forEach(i=>{inp[i.dataset.x+','+i.dataset.y]=i});
+  let dir='a',hints=0,last=null,done=false;const t0=Date.now(),val=k=>((inp[k]||{}).value||'');
+  function nextCell(i){const x=+i.dataset.x,y=+i.dataset.y,c=cm[x+','+y];let d2=dir;if(!c||!c[d2])d2=d2==='a'?'d':'a';const nx=d2==='a'?x+1:x,ny=d2==='d'?y+1:y,nk=nx+','+ny;if(inp[nk]&&cm[nk]&&cm[nk][d2])inp[nk].focus()}
+  function finish(){if(done)return;done=true;
+    const tot=cells.length,ok=cells.filter(c=>val(c.x+','+c.y)===c.ch).length,solved=list.filter(o=>{const dx=o.dir==='a'?1:0,dy=o.dir==='d'?1:0;for(let i=0;i<o.w.length;i++)if(val((o.x+dx*i)+','+(o.y+dy*i))!==o.w[i])return false;return true}).length,sec=Math.round((Date.now()-t0)/1000),score=Math.max(0,Math.round(100*ok/tot-3*hints));
+    sl('word',Math.min(5,Math.max(1,lv+(score>=85?1:score<40?-1:0))));
+    fin(5,`<div class="stats">${st('Words solved',solved+' / '+list.length)}${st('Letters correct',ok+' / '+tot)}${st('Hints used',hints)}${st('Time',Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'))}</div><h2>Answers</h2>${list.slice().sort((p,q)=>p.num-q.num).map(o=>`<div class="clue" style="cursor:default"><b>${o.num}${o.dir==='a'?'\u2192':'\u2193'}</b> ${esc(o.w)} <span class="muted">${esc(o.c)}</span></div>`).join('')}`,{wordsSolved:solved,of:list.length,lettersCorrect:ok,of_letters:tot,hints,seconds:sec},score)}
+  const chk=()=>{if(cells.every(c=>val(c.x+','+c.y)===c.ch))finish()};
+  document.querySelectorAll('.xw input').forEach(i=>{i.oninput=()=>{i.value=i.value.toUpperCase().replace(/[^A-Z]/g,'');i.classList.remove('bad');if(i.value)nextCell(i);chk()};i.onfocus=()=>{last=i;const c=cm[i.dataset.x+','+i.dataset.y];if(c&&!c[dir])dir=dir==='a'?'d':'a'}});
+  document.querySelectorAll('.clue').forEach(el=>{el.onclick=()=>{const o=list[+el.dataset.k];if(!o)return;dir=o.dir;const f=inp[o.x+','+o.y];if(f)f.focus()}});
+  $('xc').onclick=()=>{cells.forEach(c=>{const i=inp[c.x+','+c.y];if(i&&i.value&&i.value!==c.ch)i.classList.add('bad')})};
+  $('xh').onclick=()=>{let i=last&&cm[last.dataset.x+','+last.dataset.y]&&val(last.dataset.x+','+last.dataset.y)!==cm[last.dataset.x+','+last.dataset.y].ch?last:null;if(!i){const c=cells.find(c=>val(c.x+','+c.y)!==c.ch);if(c)i=inp[c.x+','+c.y]}if(!i)return;const c=cm[i.dataset.x+','+i.dataset.y];i.value=c.ch;i.classList.remove('bad');i.classList.add('hint');hints++;chk()};
+  $('xf').onclick=finish;
+}
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')sendAnswer()});
+
+(function init(){const p=load('tfm_profile');if(p&&p.persona_title){profile=p;renderDash()}})();
+</script>
+</body>
+</html>
